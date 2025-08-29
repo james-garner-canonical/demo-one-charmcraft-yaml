@@ -1,6 +1,9 @@
 # This file configures Charmcraft.
 # See https://canonical-charmcraft.readthedocs-hosted.com/en/stable/reference/files/charmcraft-yaml-file/
 type: charm
+name: demo-one
+summary: Summary
+description: Description
 
 base: ubuntu@22.04
 platforms:
@@ -10,4 +13,5 @@ platforms:
 parts:
   charm:
     plugin: charm
-    source: .
+    source: git@github.com:james-garner-canonical/demo-core-repo.git
+    source-subdir: demo-one
