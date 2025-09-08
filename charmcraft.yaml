@@ -1,17 +1,81 @@
 # This file configures Charmcraft.
 # See https://canonical-charmcraft.readthedocs-hosted.com/en/stable/reference/files/charmcraft-yaml-file/
 type: charm
-name: demo-one
-summary: Summary
-description: Description
+name: demo-one-charmcraft-yaml
+summary: Summary from charmcraft.yaml
+description: Description from charmcraft.yaml
 
-base: ubuntu@22.04
+base: ubuntu@24.04
 platforms:
   amd64:
-  arm64:
 
 parts:
   charm:
-    plugin: charm
-    source: git@github.com:james-garner-canonical/demo-core-repo.git
-    source-subdir: demo-one
+    plugin: uv
+    source: https://github.com/james-garner-canonical/demo-core-repo.git
+    build-snaps:
+      - astral-uv
+    override-build: |
+      #pwd
+      unlink demo-one/common
+      mv --target-directory . demo-one/*
+      craftctl default
+      #ls -la $CRAFT_STAGE
+      cp --target-directory $CRAFT_STAGE ./*.yaml
+      #ls -la $CRAFT_STAGE
+    #override-stage: |
+    #  pwd
+    #  ls -la
+    #  craftctl default
+    #  ls -la
+    override-prime: |
+      #pwd
+      #ls -la $CRAFT_STAGE
+      ls -la
+      craftctl default
+      ls -la
+      #ls -la $CRAFT_STAGE
+      #ls -la
+      #cat *.yaml
+      cp --target-directory . $CRAFT_STAGE/*.yaml
+      #ls -la
+      #cat *.yaml
+      #mv charmcraft.yaml charmcraft-in.yaml
+      #cat charmcraft-in.yaml metadata.yaml > charmcraft.yaml
+      #rm charmcraft-in.yaml metadata.yaml
+      ls -la
+  #core:
+  #  plugin: nil
+  #  source: https://github.com/james-garner-canonical/demo-core-repo.git
+  #  override-build: |
+  #    cp --recursive --target-directory $CRAFT_STAGE demo-one/*
+  #    unlink $CRAFT_STAGE/common
+  #    cp --recursive --target-directory $CRAFT_STAGE common
+  #    touch $CRAFT_STAGE/.core-was-here
+  #  #stage:
+  #  #  - 'common'
+  #  #  - 'demo-one/*'
+  #  #  - '-demo-one/common'  # exclude symlink
+  #  # prime:
+  #  #   - '-*'  # exclude everything, we only wanted to expose files to the charm part
+  #charm:
+  #  plugin: uv
+  #  source: .
+  #  after: [core]
+  #  build-snaps:
+  #    - astral-uv
+  #  override-build: |
+  #    pwd
+  #    cp --recursive --target-directory . $CRAFT_STAGE/*
+  #    cp --target-directory . $CRAFT_PROJECT_DIR/charmcraft.yaml
+  #    ls -la
+  #    cat metadata.yaml
+  #    craftctl default
+  #    cat metadata.yaml
+  #    #cp --target-directory $CRAFT_STAGE metadata.yaml actions.yaml config.yaml
+  #    touch $CRAFT_STAGE/.charm-was-here
+  #  override-prime: |
+  #    ls -la
+  #    craftctl default
+  #    ls -la
+  #    #cp --target-directory $CRAFT_PRIME $CRAFT_STAGE/metadata.yaml $CRAFT_STAGE/actions.yaml $CRAFT_STAGE/config.yaml
